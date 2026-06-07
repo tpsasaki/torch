@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TORCH — サービスコンセプト</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --amber: #C47C2E;
+    --amber-light: #FBF3E8;
+    --amber-dark: #8A5010;
+    --text: #1a1a18;
+    --text-muted: #6b6b66;
+    --text-hint: #9f9f99;
+    --bg: #faf9f6;
+    --bg-card: #ffffff;
+    --bg-soft: #f3f1ec;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e8e6df;
+      --text-muted: #999990;
+      --text-hint: #6b6b66;
+      --bg: #1a1916;
+      --bg-card: #22201d;
+      --bg-soft: #2a2823;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --amber-light: #2e1f0a;
+      --amber-dark: #e8a84a;
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .page { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 3.5rem 1rem 3rem;
+    border-bottom: 0.5px solid var(--border);
+    position: relative;
+  }
+  .torch-symbol {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 0.6rem;
+    filter: drop-shadow(0 0 12px rgba(196,124,46,0.4));
+  }
+  .torch-logo {
+    font-size: 2.6rem;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    color: var(--amber);
+    margin-bottom: 0.4rem;
+  }
+  .hero-sub1 { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+  .hero-main { font-size: 1.4rem; font-weight: 500; line-height: 1.55; margin-bottom: 0.5rem; }
+  .hero-sub2 { font-size: 0.875rem; color: var(--text-muted); }
+
+  /* Sections */
+  .section { padding: 2.25rem 0; border-bottom: 0.5px solid var(--border); }
+  .sec-eyebrow {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.6rem;
+  }
+  .sec-head { font-size: 1.2rem; font-weight: 500; line-height: 1.55; margin-bottom: 0.75rem; }
+  .sec-body { font-size: 0.875rem; color: var(--text-muted); line-height: 1.8; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+  }
+  .card-amber {
+    background: var(--amber-light);
+    border-color: rgba(196,124,46,0.25);
+  }
+
+  /* 2-col grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 1rem; }
+  .grid-2 .label { font-size: 0.68rem; color: var(--text-hint); margin-bottom: 0.3rem; }
+  .grid-2 .val { font-size: 0.875rem; line-height: 1.65; }
+  .card-amber .val { color: var(--amber-dark); }
+
+  /* Flow steps */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 1.25rem; }
+  .flow-step { text-align: center; }
+  .flow-icon {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+    font-size: 1.25rem;
+  }
+  .flow-icon.i1 { background: #FAECE7; }
+  .flow-icon.i2 { background: #E6F1FB; }
+  .flow-icon.i3 { background: #EAF3DE; }
+  .flow-icon.i4 { background: #FAEEDA; }
+  .flow-icon.i5 { background: #EEEDFE; }
+  .flow-name { font-size: 0.78rem; font-weight: 500; }
+  .flow-desc { font-size: 0.65rem; color: var(--text-muted); line-height: 1.45; margin-top: 3px; }
+  .flow-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.75rem; text-align: center; font-style: italic; }
+
+  /* AI roles */
+  .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+  .ai-role {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--bg-soft); border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .ai-icon {
+    width: 30px; height: 30px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .ai-name { font-size: 0.82rem; font-weight: 500; }
+  .ai-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; line-height: 1.45; }
+
+  /* Manifesto */
+  .manifesto { margin-top: 1rem; display: flex; flex-direction: column; gap: 10px; }
+  .m-row { display: flex; align-items: baseline; gap: 12px; font-size: 0.9rem; }
+  .m-from { color: var(--text-hint); text-decoration: line-through; min-width: 155px; font-size: 0.82rem; }
+  .m-arr { color: var(--amber); font-size: 1rem; flex-shrink: 0; }
+  .m-to { font-weight: 500; }
+
+  /* Comparison table */
+  .compare { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.82rem; }
+  .compare th, .compare td {
+    padding: 7px 12px;
+    border: 0.5px solid var(--border);
+    text-align: left;
+  }
+  .compare th { background: var(--bg-soft); font-weight: 500; }
+  .compare .th-torch { background: var(--amber); color: #fff; }
+  .compare .td-torch { background: var(--amber-light); color: var(--amber-dark); font-weight: 500; }
+  .compare td:not(.td-torch) { color: var(--text-muted); }
+
+  /* Network visual */
+  .net-vis { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 1rem; }
+  .net-box {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    background: var(--bg-card);
+    text-align: center;
+  }
+  .net-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px; }
+  .net-svg { width: 100%; height: 90px; }
+
+  /* Flywheel */
+  .fw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1rem; }
+  .fw-item {
+    background: var(--bg-card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem;
+  }
+  .fw-num { font-size: 1.6rem; font-weight: 300; color: var(--amber); line-height: 1; margin-bottom: 4px; }
+  .fw-name { font-size: 0.85rem; font-weight: 500; }
+  .fw-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+
+  /* Highlight box */
+  .hl-box {
+    border-left: 3px solid var(--amber);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--amber-light);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--amber-dark);
+    line-height: 1.75;
+  }
+
+  /* ── UI Mockup ── */
+  .mockup-section { padding: 2.25rem 0; border-bottom: 0.5px solid var(--border); }
+
+  .mock-tabs { display: flex; gap: 0; margin-top: 1rem; border-bottom: 0.5px solid var(--border); }
+  .mock-tab {
+    font-size: 0.78rem; font-weight: 500; padding: 0.5rem 1.1rem;
+    cursor: pointer; border: none; background: none;
+    color: var(--text-muted); border-bottom: 2px solid transparent;
+    transition: color 0.15s;
+  }
+  .mock-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  .mock-screens { position: relative; margin-top: 1.25rem; }
+  .mock-screen { display: none; }
+  .mock-screen.active { display: block; }
+
+  /* 3-step breadcrumb */
+  .mock-steps {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 1.25rem; font-size: 0.72rem;
+  }
+  .mock-step-item { display: flex; align-items: center; gap: 6px; }
+  .mock-step-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.68rem; font-weight: 500; flex-shrink: 0;
+  }
+  .mock-step-dot.done { background: var(--amber); color: #fff; }
+  .mock-step-dot.current { background: var(--amber-light); color: var(--amber-dark); border: 1.5px solid var(--amber); }
+  .mock-step-dot.todo { background: var(--bg-soft); color: var(--text-hint); }
+  .mock-step-label { color: var(--text-muted); }
+  .mock-step-label.current-label { color: var(--text); font-weight: 500; }
+  .mock-step-sep { width: 24px; height: 1px; background: var(--border); margin: 0 4px; }
+
+  /* Phone frame */
+  .phone-frame {
+    width: 260px; margin: 0 auto;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  }
+  .phone-status {
+    background: var(--bg-soft);
+    padding: 10px 18px 6px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.65rem; color: var(--text-hint);
+  }
+  .phone-notch {
+    width: 60px; height: 5px; background: var(--border-strong);
+    border-radius: 99px; margin: 0 auto;
+  }
+  .phone-body { padding: 0; }
+
+  /* Screen 1: Post */
+  .s1-header {
+    padding: 14px 16px 10px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .s1-header .logo-sm { font-size: 0.9rem; font-weight: 500; letter-spacing: 0.2em; color: var(--amber); }
+  .s1-header .anon-badge {
+    margin-left: auto; font-size: 0.62rem; background: var(--bg-soft);
+    color: var(--text-muted); padding: 2px 8px; border-radius: 99px;
+    border: 0.5px solid var(--border);
+  }
+  .s1-body { padding: 14px 16px; }
+  .s1-prompt { font-size: 0.78rem; font-weight: 500; margin-bottom: 6px; }
+  .s1-textarea {
+    width: 100%; min-height: 90px;
+    background: var(--bg-soft); border: 0.5px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 0.78rem; color: var(--text); line-height: 1.6;
+    resize: none;
+  }
+  .s1-hint { font-size: 0.65rem; color: var(--text-hint); margin-top: 5px; line-height: 1.5; }
+  .s1-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .s1-tag {
+    font-size: 0.65rem; padding: 3px 10px; border-radius: 99px;
+    background: var(--bg-soft); border: 0.5px solid var(--border);
+    color: var(--text-muted); cursor: pointer;
+  }
+  .s1-tag.sel { background: var(--amber-light); border-color: var(--amber); color: var(--amber-dark); }
+  .s1-footer { padding: 10px 16px 14px; }
+  .s1-btn {
+    width: 100%; padding: 9px; border-radius: 99px;
+    background: var(--amber); color: #fff; border: none;
+    font-size: 0.82rem; font-weight: 500; cursor: pointer;
+  }
+  .s1-anon-note {
+    text-align: center; font-size: 0.62rem; color: var(--text-hint);
+    margin-top: 6px;
+  }
+
+  /* Screen 2: AI translation */
+  .s2-header {
+    padding: 12px 16px 10px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .s2-header .s2-title { font-size: 0.8rem; font-weight: 500; }
+  .s2-header .s2-sub { font-size: 0.65rem; color: var(--text-muted); margin-top: 1px; }
+  .s2-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .s2-original {
+    background: var(--bg-soft); border-radius: 8px;
+    padding: 8px 10px; font-size: 0.7rem; color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .s2-original .s2-og-label { font-size: 0.6rem; color: var(--text-hint); margin-bottom: 3px; }
+  .s2-arrow { text-align: center; font-size: 0.75rem; color: var(--amber); }
+  .s2-result {
+    background: var(--amber-light); border: 0.5px solid rgba(196,124,46,0.2);
+    border-radius: 8px; padding: 10px;
+  }
+  .s2-result-label { font-size: 0.6rem; color: var(--amber-dark); font-weight: 500; margin-bottom: 5px; }
+  .s2-result-title { font-size: 0.78rem; font-weight: 500; color: var(--amber-dark); margin-bottom: 5px; }
+  .s2-result-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .s2-pill {
+    font-size: 0.6rem; padding: 2px 8px; border-radius: 99px;
+    background: rgba(196,124,46,0.12); color: var(--amber-dark);
+    border: 0.5px solid rgba(196,124,46,0.3);
+  }
+  .s2-similar {
+    border: 0.5px solid var(--border); border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .s2-similar-label { font-size: 0.6rem; color: var(--text-hint); margin-bottom: 5px; }
+  .s2-sim-row { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+  .s2-sim-bar-wrap { flex: 1; height: 5px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; }
+  .s2-sim-bar { height: 100%; background: var(--amber); border-radius: 99px; }
+  .s2-sim-text { font-size: 0.62rem; color: var(--text-muted); }
+  .s2-sim-pct { font-size: 0.62rem; color: var(--text-hint); min-width: 26px; text-align: right; }
+  .s2-footer { padding: 8px 16px 12px; display: flex; gap: 6px; }
+  .s2-btn-outline {
+    flex: 1; padding: 7px; border-radius: 99px;
+    border: 0.5px solid var(--border-strong); background: none;
+    font-size: 0.72rem; color: var(--text-muted); cursor: pointer;
+  }
+  .s2-btn-fill {
+    flex: 1; padding: 7px; border-radius: 99px;
+    background: var(--amber); border: none;
+    font-size: 0.72rem; color: #fff; font-weight: 500; cursor: pointer;
+  }
+
+  /* Screen 3: Co-creation */
+  .s3-header {
+    padding: 10px 16px 8px;
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .s3-header .s3-topic { font-size: 0.75rem; font-weight: 500; }
+  .s3-header .s3-count { margin-left: auto; font-size: 0.62rem; color: var(--text-hint); }
+  .s3-body { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow: hidden; }
+  .msg { display: flex; flex-direction: column; gap: 2px; }
+  .msg.right { align-items: flex-end; }
+  .msg-bubble {
+    max-width: 82%; padding: 7px 10px; border-radius: 12px;
+    font-size: 0.7rem; line-height: 1.5;
+  }
+  .msg.left .msg-bubble { background: var(--bg-soft); color: var(--text); border-radius: 4px 12px 12px 12px; }
+  .msg.ai .msg-bubble { background: var(--amber-light); color: var(--amber-dark); border-radius: 4px 12px 12px 12px; }
+  .msg.right .msg-bubble { background: var(--amber); color: #fff; border-radius: 12px 4px 12px 12px; }
+  .msg-meta { font-size: 0.58rem; color: var(--text-hint); padding: 0 4px; }
+  .s3-experts { padding: 8px 14px; border-top: 0.5px solid var(--border); }
+  .s3-exp-label { font-size: 0.6rem; color: var(--text-hint); margin-bottom: 5px; }
+  .s3-exp-row { display: flex; gap: 6px; }
+  .s3-exp-card {
+    flex: 1; background: var(--bg-soft); border-radius: 8px;
+    padding: 6px 8px; text-align: center;
+  }
+  .s3-exp-role { font-size: 0.6rem; color: var(--text-muted); }
+  .s3-exp-name { font-size: 0.65rem; font-weight: 500; margin-top: 1px; }
+  .s3-exp-btn {
+    display: block; width: 100%; margin-top: 4px; padding: 3px;
+    border-radius: 99px; background: var(--amber-light);
+    border: 0.5px solid var(--amber); color: var(--amber-dark);
+    font-size: 0.58rem; cursor: pointer;
+  }
+  .s3-input-row { padding: 6px 14px 10px; display: flex; gap: 6px; }
+  .s3-input {
+    flex: 1; padding: 6px 10px; border-radius: 99px;
+    border: 0.5px solid var(--border); background: var(--bg-soft);
+    font-size: 0.7rem; color: var(--text);
+  }
+  .s3-send {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--amber); border: none;
+    color: #fff; font-size: 0.75rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Screen caption */
+  .mock-caption {
+    margin-top: 1.25rem; padding: 1rem 1.1rem;
+    background: var(--bg-soft); border-radius: var(--radius);
+    font-size: 0.82rem; line-height: 1.7; color: var(--text-muted);
+  }
+  .mock-caption strong { color: var(--text); }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    font-size: 0.68rem; font-weight: 500;
+    padding: 2px 9px; border-radius: 99px;
+    background: var(--amber-light);
+    color: var(--amber-dark);
+    margin-right: 4px; margin-top: 4px;
+  }
+
+  /* Closing */
+  .closing {
+    text-align: center;
+    padding: 3rem 1rem 1rem;
+  }
+  .closing .cl { font-size: 1.8rem; font-weight: 300; letter-spacing: 0.3em; color: var(--amber); margin-bottom: 0.4rem; }
+  .closing .ct { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+  .closing .cb { font-size: 1.05rem; font-weight: 500; line-height: 1.65; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <span class="torch-symbol">🔥</span>
+    <div class="torch-logo">TORCH</div>
+    <div class="hero-sub1">匿名だからこそ生み出せる、社会の集合知。</div>
+    <div class="hero-main">生活者の声が社会を動かす正しい世界へ</div>
+    <div class="hero-sub2">2番目の生活者の声が埋もれない社会インフラを</div>
+  </div>
+
+  <!-- Problem -->
+  <div class="section">
+    <div class="sec-eyebrow">The Problem</div>
+    <div class="sec-head">「うまく言えないけど、なんかおかしい」<br>この小さな声が、今まで消えていた。</div>
+    <div class="sec-body">名前がついた瞬間、言葉は丸くなる。会議では言えないことがある。発信力のある人の声だけが残り、静かな人の気づきは消えていく。<br><br>言葉にならない感覚こそが、社会をよくする入り口だ。</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="label">現状の社会</div>
+        <div class="val">声は断片的で専門家には届きにくい。現場の微細な変化を拾えない。</div>
+      </div>
+      <div class="card card-amber">
+        <div class="label">TORCHの社会</div>
+        <div class="val">日常の小さな不便・不安を翻訳し、専門知とつなぎ合わせる。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- What is TORCH -->
+  <div class="section">
+    <div class="sec-eyebrow">What is TORCH</div>
+    <div class="sec-head">Googleは情報を整理した。SNSは注目を集めた。<br>TORCHは、世界の「気づき」＋「善意」をつなぐ。</div>
+    <div class="sec-body">
+      「気づき」＝生活者の小さな違和感やモヤモヤ　／　「善意」＝専門家・行政・企業・市民の知見<br><br>
+      TORCH ＝ 日常の違和感を、AIで言語化・整理し、専門知とつなぎ、社会実装へ変えていく「参加型プラットフォーム」。
+    </div>
+    <div style="margin-top: 0.75rem;">
+      <span class="badge">SNSではない</span>
+      <span class="badge">単なる民主主義ツールでもない</span>
+      <span class="badge">誰もが参加できる社会づくりのインフラ</span>
+    </div>
+  </div>
+
+  <!-- Platform Flow -->
+  <div class="section">
+    <div class="sec-eyebrow">Platform Structure</div>
+    <div class="sec-head">気づきが価値に変わるフライホイール</div>
+    <div class="sec-body">「社会は誰かが作るもの」から「ちょっとだけ自分も関わっているもの」へ</div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-icon i1">✏️</div>
+        <div class="flow-name">1. 入力</div>
+        <div class="flow-desc">生活者が匿名でモヤモヤを投稿（困りごと・違和感）</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon i2">🤖</div>
+        <div class="flow-name">2. 翻訳</div>
+        <div class="flow-desc">AIが受け止め、要約・論点化・感情の可視化</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon i3">🤝</div>
+        <div class="flow-name">3. 共創</div>
+        <div class="flow-desc">人が意味づけし、専門家が制度・技術的補強</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon i4">🚀</div>
+        <div class="flow-name">4. 実装</div>
+        <div class="flow-desc">小さく試す（仮説・プロトタイプ・地域実装）</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-icon i5">📚</div>
+        <div class="flow-name">5. 学習</div>
+        <div class="flow-desc">成果と学びが社会資産として蓄積</div>
+      </div>
+    </div>
+    <div class="flow-note">「ここに出すと、ちゃんと前に進む」という実感の循環</div>
+  </div>
+
+  <!-- Role of AI -->
+  <div class="section">
+    <div class="sec-eyebrow">Role of AI</div>
+    <div class="sec-head">AIは主役ではなく、黒子（Kuroko）である。</div>
+    <div class="sec-body">AIは答えを出さない。支配しない。最適化しない。「人の主体性を増やす」ための見えない舞台装置。</div>
+    <div class="ai-grid">
+      <div class="ai-role">
+        <div class="ai-icon" style="background:#FAECE7;">🌐</div>
+        <div>
+          <div class="ai-name">翻訳する</div>
+          <div class="ai-desc">曖昧なモヤモヤを、明確な課題・論点・提案に変換</div>
+        </div>
+      </div>
+      <div class="ai-role">
+        <div class="ai-icon" style="background:#E6F1FB;">📋</div>
+        <div>
+          <div class="ai-name">整理する</div>
+          <div class="ai-desc">似た声を束ね、社会の感情の構造を見せる</div>
+        </div>
+      </div>
+      <div class="ai-role">
+        <div class="ai-icon" style="background:#EAF3DE;">🔍</div>
+        <div>
+          <div class="ai-name">深める</div>
+          <div class="ai-desc">優しい問い返しでユーザー自身の思考を広げる</div>
+        </div>
+      </div>
+      <div class="ai-role">
+        <div class="ai-icon" style="background:#EEEDFE;">🔗</div>
+        <div>
+          <div class="ai-name">つなぐ</div>
+          <div class="ai-desc">生活者と専門家、個人と組織、現場と制度をマッチング</div>
+        </div>
+      </div>
+      <div class="ai-role">
+        <div class="ai-icon" style="background:#FAEEDA;">🔄</div>
+        <div>
+          <div class="ai-name">回す</div>
+          <div class="ai-desc">成功も失敗も学習し、再利用できる「知」に変える</div>
+        </div>
+      </div>
+      <div class="ai-role">
+        <div class="ai-icon" style="background:#F1EFE8;">🎭</div>
+        <div>
+          <div class="ai-name">黒子に徹する</div>
+          <div class="ai-desc">お茶を出す。話を聞く。翻訳する。つなぐ。育てる。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manifesto -->
+  <div class="section">
+    <div class="sec-eyebrow">Manifesto — 私たちが反転させる世界</div>
+    <div class="sec-head">SNSの次のインフラへ</div>
+    <div class="manifesto">
+      <div class="m-row"><span class="m-from">注目を集める競争</span><span class="m-arr">→</span><span class="m-to">未来への貢献へ</span></div>
+      <div class="m-row"><span class="m-from">自分を大きく見せること</span><span class="m-arr">→</span><span class="m-to">匿名で社会に参加すること</span></div>
+      <div class="m-row"><span class="m-from">消費者・ユーザー</span><span class="m-arr">→</span><span class="m-to">未来の共創者・市民</span></div>
+      <div class="m-row"><span class="m-from">滞在時間の奪い合い</span><span class="m-arr">→</span><span class="m-to">社会へのインパクト</span></div>
+      <div class="m-row"><span class="m-from">トップダウンで決まる社会</span><span class="m-arr">→</span><span class="m-to">ボトムアップで共につくる社会</span></div>
+      <div class="m-row"><span class="m-from">中央集権</span><span class="m-arr">→</span><span class="m-to">分散した小さな実践へ</span></div>
+    </div>
+    <div class="hl-box">
+      <strong>匿名は、正直の入り口だ。</strong><br>言えなかった本音を、未来の資産にしよう。
+    </div>
+  </div>
+
+  <!-- Network Model -->
+  <div class="section">
+    <div class="sec-eyebrow">Network Model</div>
+    <div class="sec-head">巨大な中央集権ではなく、小さな共感のネットワーク</div>
+    <div class="sec-body">「誰が言ったか」ではなく「何に気づいたか」で集まる。5〜20人の課題ごとのマイクロセル（例：子育て孤独ネットワーク、高齢者見守りネットワーク、空き家活用ネットワーク）</div>
+    <div class="net-vis">
+      <div class="net-box">
+        <div class="net-label">旧SNSモデル — 中央集権型</div>
+        <svg class="net-svg" viewBox="0 0 140 90">
+          <circle cx="70" cy="45" r="13" fill="#888780" opacity="0.6"/>
+          <line x1="70" y1="45" x2="18" y2="18" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="122" y2="18" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="18" y2="72" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="122" y2="72" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="48" y2="8" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="92" y2="8" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="8" y2="45" stroke="#B4B2A9" stroke-width="1"/>
+          <line x1="70" y1="45" x2="132" y2="45" stroke="#B4B2A9" stroke-width="1"/>
+          <circle cx="18" cy="18" r="4.5" fill="#D3D1C7"/><circle cx="122" cy="18" r="4.5" fill="#D3D1C7"/>
+          <circle cx="18" cy="72" r="4.5" fill="#D3D1C7"/><circle cx="122" cy="72" r="4.5" fill="#D3D1C7"/>
+          <circle cx="48" cy="8" r="4.5" fill="#D3D1C7"/><circle cx="92" cy="8" r="4.5" fill="#D3D1C7"/>
+          <circle cx="8" cy="45" r="4.5" fill="#D3D1C7"/><circle cx="132" cy="45" r="4.5" fill="#D3D1C7"/>
+        </svg>
+      </div>
+      <div class="net-box">
+        <div class="net-label">TORCHモデル — マイクロセル型</div>
+        <svg class="net-svg" viewBox="0 0 140 90">
+          <line x1="22" y1="16" x2="38" y2="26" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="38" y1="26" x2="28" y2="38" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="28" y1="38" x2="14" y2="28" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="14" y1="28" x2="22" y2="16" stroke="#C47C2E" stroke-width="1.3"/>
+          <circle cx="22" cy="16" r="4.5" fill="#EF9F27"/><circle cx="38" cy="26" r="4.5" fill="#EF9F27"/>
+          <circle cx="28" cy="38" r="4.5" fill="#EF9F27"/><circle cx="14" cy="28" r="4.5" fill="#EF9F27"/>
+
+          <line x1="98" y1="10" x2="115" y2="20" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="115" y1="20" x2="112" y2="33" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="112" y1="33" x2="97" y2="28" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="97" y1="28" x2="98" y2="10" stroke="#C47C2E" stroke-width="1.3"/>
+          <circle cx="98" cy="10" r="4.5" fill="#EF9F27"/><circle cx="115" cy="20" r="4.5" fill="#EF9F27"/>
+          <circle cx="112" cy="33" r="4.5" fill="#EF9F27"/><circle cx="97" cy="28" r="4.5" fill="#EF9F27"/>
+
+          <line x1="55" y1="58" x2="72" y2="50" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="72" y1="50" x2="83" y2="62" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="83" y1="62" x2="70" y2="73" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="70" y1="73" x2="55" y2="66" stroke="#C47C2E" stroke-width="1.3"/>
+          <line x1="55" y1="66" x2="55" y2="58" stroke="#C47C2E" stroke-width="1.3"/>
+          <circle cx="55" cy="58" r="4.5" fill="#EF9F27"/><circle cx="72" cy="50" r="4.5" fill="#EF9F27"/>
+          <circle cx="83" cy="62" r="4.5" fill="#EF9F27"/><circle cx="70" cy="73" r="4.5" fill="#EF9F27"/>
+
+          <line x1="30" y1="34" x2="55" y2="58" stroke="#C47C2E" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.5"/>
+          <line x1="98" y1="28" x2="83" y2="62" stroke="#C47C2E" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="sec-body" style="margin-top:0.75rem; font-size: 0.82rem;">補助金より先に実験を。会議より先に小さな実践を生むためのサイズ感。</div>
+  </div>
+
+  <!-- Positioning -->
+  <div class="section">
+    <div class="sec-eyebrow">Positioning</div>
+    <div class="sec-head">プラットフォームの進化：情報から参加のインフラへ</div>
+    <table class="compare">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Google</th>
+          <th>SNS</th>
+          <th class="th-torch">TORCH</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>集めるもの</td><td>情報</td><td>注目</td><td class="td-torch">気づき</td></tr>
+        <tr><td>燃料</td><td>検索</td><td>承認欲求</td><td class="td-torch">善意・参加</td></tr>
+        <tr><td>ユーザー</td><td>検索者</td><td>発信者</td><td class="td-torch">共創者</td></tr>
+        <tr><td>AIの役割</td><td>情報探索</td><td>レコメンド</td><td class="td-torch">翻訳・接続</td></tr>
+        <tr><td>成果</td><td>知識</td><td>拡散</td><td class="td-torch">社会実装</td></tr>
+        <tr><td>KPI</td><td>検索数</td><td>エンゲージメント</td><td class="td-torch">改善・参加</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Growth Model -->
+  <div class="section">
+    <div class="sec-eyebrow">Growth Model</div>
+    <div class="sec-head">TORCHの成長モデル：信頼のフライホイール</div>
+    <div class="fw-grid">
+      <div class="fw-item">
+        <div class="fw-num">N</div>
+        <div class="fw-name">ナラティブ</div>
+        <div class="fw-desc">日常の物語が集まる</div>
+      </div>
+      <div class="fw-item">
+        <div class="fw-num">E</div>
+        <div class="fw-name">小さな共感</div>
+        <div class="fw-desc">「私だけじゃなかった」の発見</div>
+      </div>
+      <div class="fw-item">
+        <div class="fw-num">AN</div>
+        <div class="fw-name">アトミックネットワーク</div>
+        <div class="fw-desc">共感単位の形成</div>
+      </div>
+      <div class="fw-item">
+        <div class="fw-num">SA</div>
+        <div class="fw-name">小さな実践</div>
+        <div class="fw-desc">専門知と交わり試す</div>
+      </div>
+    </div>
+    <div class="hl-box" style="margin-top: 1rem;">
+      実装事例が増えることで「ここに出すと前に進む」という信頼が高まり、次のナラティブを生む。
+    </div>
+  </div>
+
+  <!-- UI Mockup -->
+  <div class="section mockup-section">
+    <div class="sec-eyebrow">UI Mockup</div>
+    <div class="sec-head">3つの主要画面で体験を理解する</div>
+    <div class="sec-body">投稿→AI翻訳→共創という流れを、実際のUIイメージで確認できます。</div>
+
+    <div class="mock-tabs">
+      <button class="mock-tab active" onclick="switchTab(0)">① モヤモヤ投稿</button>
+      <button class="mock-tab" onclick="switchTab(1)">② AI翻訳・整理</button>
+      <button class="mock-tab" onclick="switchTab(2)">③ 解決案・実装履歴</button>
+    </div>
+
+    <div class="mock-screens">
+
+      <!-- Screen 1: Post -->
+      <div class="mock-screen active" id="mock-0">
+        <div class="mock-steps">
+          <div class="mock-step-item">
+            <div class="mock-step-dot current">1</div>
+            <span class="mock-step-label current-label">投稿</span>
+          </div>
+          <div class="mock-step-sep"></div>
+          <div class="mock-step-item">
+            <div class="mock-step-dot todo">2</div>
+            <span class="mock-step-label">AI翻訳</span>
+          </div>
+          <div class="mock-step-sep"></div>
+          <div class="mock-step-item">
+            <div class="mock-step-dot todo">3</div>
+            <span class="mock-step-label">共創</span>
+          </div>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-status">
+            <span>9:41</span>
+            <div class="phone-notch"></div>
+            <span>●●●</span>
+          </div>
+          <div class="phone-body">
+            <div class="s1-header">
+              <span class="logo-sm">TORCH</span>
+              <span class="anon-badge">🔒 匿名モード</span>
+            </div>
+            <div class="s1-body">
+              <div class="s1-prompt">今日、気になったことは？</div>
+              <textarea class="s1-textarea" readonly>近所のバス停、時刻表が全然変わってないのに本数が減ってる気がする。お年寄りの方が困ってるのを見かけた。</textarea>
+              <div class="s1-hint">うまく言えなくてもOK。あなたの「なんかおかしい」が社会を変える入り口になります。</div>
+              <div class="s1-tags">
+                <span class="s1-tag sel">交通・移動</span>
+                <span class="s1-tag">医療・介護</span>
+                <span class="s1-tag">子育て</span>
+                <span class="s1-tag">住環境</span>
+                <span class="s1-tag">その他</span>
+              </div>
+            </div>
+            <div class="s1-footer">
+              <button class="s1-btn">AIに整理してもらう →</button>
+              <div class="s1-anon-note">名前・顔は一切表示されません</div>
+            </div>
+          </div>
+        </div>
+        <div class="mock-caption">
+          <strong>匿名は「正直の入り口」。</strong><br>
+          言葉にならない日常の違和感をそのまま入力するだけでよい。カテゴリ選択は任意。「うまく言えない」状態でも投稿できることが重要で、AIが後工程で構造化する。
+        </div>
+      </div>
+
+      <!-- Screen 2: AI Translation -->
+      <div class="mock-screen" id="mock-1">
+        <div class="mock-steps">
+          <div class="mock-step-item">
+            <div class="mock-step-dot done">✓</div>
+            <span class="mock-step-label">投稿</span>
+          </div>
+          <div class="mock-step-sep"></div>
+          <div class="mock-step-item">
+            <div class="mock-step-dot current">2</div>
+            <span class="mock-step-label current-label">AI翻訳</span>
+          </div>
+          <div class="mock-step-sep"></div>
+          <div class="mock-step-item">
+            <div class="mock-step-dot todo">3</div>
+            <span class="mock-step-label">共創</span>
+          </div>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-status">
+            <span>9:42</span>
+            <div class="phone-notch"></div>
+            <span>●●●</span>
+          </div>
+          <div class="phone-body">
+            <div class="s2-header">
+              <div class="s2-title">AIがあなたの声を整理しました</div>
+              <div class="s2-sub">内容を確認して、共創に進みましょう</div>
+            </div>
+            <div class="s2-body">
+              <div class="s2-original">
+                <div class="s2-og-label">あなたの投稿</div>
+                近所のバス停、時刻表が変わってないのに本数が減ってる気がする。お年寄りが困ってるのを見かけた。
+              </div>
+              <div class="s2-arrow">↓ AI翻訳</div>
+              <div class="s2-result">
+                <div class="s2-result-label">🔥 課題として整理</div>
+                <div class="s2-result-title">地方路線バスの実態と時刻表の乖離による高齢者移動困難</div>
+                <div class="s2-result-pills">
+                  <span class="s2-pill">交通弱者</span>
+                  <span class="s2-pill">公共交通</span>
+                  <span class="s2-pill">情報更新不備</span>
+                  <span class="s2-pill">高齢者支援</span>
+                </div>
+              </div>
+              <div class="s2-similar">
+                <div class="s2-similar-label">同じ気づきを持つ人</div>
+                <div class="s2-sim-row">
+                  <span class="s2-sim-text">バス減便・廃止</span>
+                  <div class="s2-sim-bar-wrap"><div class="s2-sim-bar" style="width:82%"></div></div>
+                  <span class="s2-sim-pct">82人</span>
+                </div>
+                <div class="s2-sim-row">
+                  <span class="s2-sim-text">時刻表の不一致</span>
+                  <div class="s2-sim-bar-wrap"><div class="s2-sim-bar" style="width:58%"></div></div>
+                  <span class="s2-sim-pct">58人</span>
+                </div>
+                <div class="s2-sim-row">
+                  <span class="s2-sim-text">高齢者の外出困難</span>
+                  <div class="s2-sim-bar-wrap"><div class="s2-sim-bar" style="width:44%"></div></div>
+                  <span class="s2-sim-pct">44人</span>
+                </div>
+              </div>
+            </div>
+            <div class="s2-footer">
+              <button class="s2-btn-outline">修正する</button>
+              <button class="s2-btn-fill">共創に参加 →</button>
+            </div>
+          </div>
+        </div>
+        <div class="mock-caption">
+          <strong>AIは「黒子」として声を構造化する。</strong><br>
+          曖昧なモヤモヤを課題・論点・キーワードに変換。同じ気づきを持つ人数を可視化することで「私だけじゃなかった」という共感を生み、参加意欲を高める。
+        </div>
+      </div>
+
+      <!-- Screen 3: Solutions & Implementation History -->
+      <div class="mock-screen" id="mock-2">
+        <div class="mock-steps">
+          <div class="mock-step-item">
+            <div class="mock-step-dot done">✓</div>
+            <span class="mock-step-label">投稿</span>
+          </div>
+          <div class="mock-step-sep"></div>
+          <div class="mock-step-item">
+            <div class="mock-step-dot done">✓</div>
+            <span class="mock-step-label">AI翻訳</span>
+          </div>
+          <div class="mock-step-sep"></div>
+          <div class="mock-step-item">
+            <div class="mock-step-dot current">3</div>
+            <span class="mock-step-label current-label">解決案・実装</span>
+          </div>
+        </div>
+        <div class="phone-frame">
+          <div class="phone-status">
+            <span>9:48</span>
+            <div class="phone-notch"></div>
+            <span>●●●</span>
+          </div>
+          <div class="phone-body">
+
+            <!-- inner tab -->
+            <div style="display:flex; border-bottom:0.5px solid var(--border);">
+              <button id="s3t0" onclick="s3tab(0)"
+                style="flex:1;padding:8px 4px;font-size:0.68rem;font-weight:500;border:none;background:none;color:var(--amber);border-bottom:2px solid var(--amber);cursor:pointer;">
+                💡 解決案 (3)
+              </button>
+              <button id="s3t1" onclick="s3tab(1)"
+                style="flex:1;padding:8px 4px;font-size:0.68rem;font-weight:500;border:none;background:none;color:var(--text-muted);border-bottom:2px solid transparent;cursor:pointer;">
+                📋 実装履歴
+              </button>
+            </div>
+
+            <!-- Solutions pane -->
+            <div id="s3p0" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;">
+
+              <div style="background:var(--bg-soft);border-radius:10px;padding:10px 12px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                  <span style="font-size:0.65rem;background:var(--amber);color:#fff;padding:2px 7px;border-radius:99px;">採用済</span>
+                  <span style="font-size:0.72rem;font-weight:500;">住民デマンドタクシー導入</span>
+                </div>
+                <div style="font-size:0.68rem;color:var(--text-muted);line-height:1.5;">予約制の乗り合いタクシー。既存バス路線の補完として週3運行。高齢者の通院・買い物を支援。</div>
+                <div style="display:flex;gap:6px;margin-top:7px;align-items:center;">
+                  <span style="font-size:0.62rem;color:var(--text-hint);">提案：行政書士 佐藤氏</span>
+                  <span style="margin-left:auto;font-size:0.65rem;color:var(--amber-dark);background:var(--amber-light);padding:2px 8px;border-radius:99px;">👍 42人支持</span>
+                </div>
+              </div>
+
+              <div style="background:var(--bg-soft);border-radius:10px;padding:10px 12px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                  <span style="font-size:0.65rem;background:#EAF3DE;color:#3B6D11;padding:2px 7px;border-radius:99px;">試験中</span>
+                  <span style="font-size:0.72rem;font-weight:500;">時刻表デジタル掲示板</span>
+                </div>
+                <div style="font-size:0.68rem;color:var(--text-muted);line-height:1.5;">バス停にQRコードを設置し、リアルタイム運行情報を表示。市と交通事業者が協働で更新。</div>
+                <div style="display:flex;gap:6px;margin-top:7px;align-items:center;">
+                  <span style="font-size:0.62rem;color:var(--text-hint);">提案：地域活動家 山本氏</span>
+                  <span style="margin-left:auto;font-size:0.65rem;color:#3B6D11;background:#EAF3DE;padding:2px 8px;border-radius:99px;">👍 28人支持</span>
+                </div>
+              </div>
+
+              <div style="background:var(--bg-soft);border-radius:10px;padding:10px 12px;">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                  <span style="font-size:0.65rem;background:var(--bg-card);color:var(--text-hint);padding:2px 7px;border-radius:99px;border:0.5px solid var(--border);">提案中</span>
+                  <span style="font-size:0.72rem;font-weight:500;">地域送迎ボランティア網</span>
+                </div>
+                <div style="font-size:0.68rem;color:var(--text-muted);line-height:1.5;">免許返納後の高齢者を近隣住民が送迎するマッチングアプリ。保険適用の検討が必要。</div>
+                <div style="display:flex;gap:6px;margin-top:7px;align-items:center;">
+                  <span style="font-size:0.62rem;color:var(--text-hint);">提案：市民（匿名）</span>
+                  <span style="margin-left:auto;font-size:0.65rem;color:var(--text-muted);background:var(--bg-card);padding:2px 8px;border-radius:99px;border:0.5px solid var(--border);">👍 15人支持</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- History pane -->
+            <div id="s3p1" style="padding:10px 14px;display:none;flex-direction:column;gap:0;">
+
+              <div style="font-size:0.65rem;color:var(--text-hint);margin-bottom:8px;">🚌 地域交通・移動困難 ／ 実装の記録</div>
+
+              <div style="position:relative;padding-left:20px;">
+                <!-- timeline line -->
+                <div style="position:absolute;left:6px;top:6px;bottom:0;width:1px;background:var(--border);"></div>
+
+                <div style="margin-bottom:14px;position:relative;">
+                  <div style="position:absolute;left:-17px;top:3px;width:8px;height:8px;border-radius:50%;background:var(--amber);"></div>
+                  <div style="font-size:0.68rem;font-weight:500;">デマンドタクシー 試験運行開始</div>
+                  <div style="font-size:0.62rem;color:var(--text-hint);margin:2px 0;">2025年11月 ／ A市北部地区</div>
+                  <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.5;">週3日・4路線で開始。初月の利用者127名。高齢者満足度92%。</div>
+                  <div style="font-size:0.62rem;color:var(--amber-dark);background:var(--amber-light);display:inline-block;padding:2px 8px;border-radius:99px;margin-top:4px;">✅ 成功事例として共有済</div>
+                </div>
+
+                <div style="margin-bottom:14px;position:relative;">
+                  <div style="position:absolute;left:-17px;top:3px;width:8px;height:8px;border-radius:50%;background:#639922;"></div>
+                  <div style="font-size:0.68rem;font-weight:500;">市議会へ議題提出</div>
+                  <div style="font-size:0.62rem;color:var(--text-hint);margin:2px 0;">2025年9月 ／ A市議会</div>
+                  <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.5;">TORCH上の署名43名が集まり市民提案制度を利用。交通政策委員会で正式審議入り。</div>
+                </div>
+
+                <div style="margin-bottom:14px;position:relative;">
+                  <div style="position:absolute;left:-17px;top:3px;width:8px;height:8px;border-radius:50%;background:#B4B2A9;"></div>
+                  <div style="font-size:0.68rem;font-weight:500;">課題クラスター形成</div>
+                  <div style="font-size:0.62rem;color:var(--text-hint);margin:2px 0;">2025年7月 ／ TORCH上</div>
+                  <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.5;">バス問題の投稿が82件に達しAIが自動クラスタリング。専門家3名がアサイン。</div>
+                </div>
+
+                <div style="position:relative;">
+                  <div style="position:absolute;left:-17px;top:3px;width:8px;height:8px;border-radius:50%;background:#B4B2A9;"></div>
+                  <div style="font-size:0.68rem;font-weight:500;">最初の気づき投稿</div>
+                  <div style="font-size:0.62rem;color:var(--text-hint);margin:2px 0;">2025年6月 ／ 市民（匿名）</div>
+                  <div style="font-size:0.65rem;color:var(--text-muted);line-height:1.5;">「バスが減った気がする」という1件の投稿が起点となった。</div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="mock-caption">
+          <strong>小さな気づきが、社会実装の記録になる。</strong><br>
+          解決案は支持数・ステータスで可視化。実装履歴タブでは「1件の投稿が議会を動かすまで」の過程を時系列で確認できる。成功・失敗ともに社会資産として蓄積される。
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchTab(idx) {
+      document.querySelectorAll('.mock-tab').forEach(function(t, i) {
+        t.classList.toggle('active', i === idx);
+      });
+      document.querySelectorAll('.mock-screen').forEach(function(s, i) {
+        s.classList.toggle('active', i === idx);
+      });
+    }
+    function s3tab(idx) {
+      var panes = [document.getElementById('s3p0'), document.getElementById('s3p1')];
+      var tabs  = [document.getElementById('s3t0'),  document.getElementById('s3t1')];
+      panes.forEach(function(p, i) {
+        p.style.display = i === idx ? 'flex' : 'none';
+        p.style.flexDirection = 'column';
+      });
+      tabs.forEach(function(t, i) {
+        t.style.color       = i === idx ? 'var(--amber)'      : 'var(--text-muted)';
+        t.style.borderBottom = i === idx ? '2px solid var(--amber)' : '2px solid transparent';
+      });
+    }
+  </script>
+
+  <!-- Closing -->
+  <div class="closing">
+    <div class="cl">TORCH</div>
+    <div class="ct">未来は、雑談からできている。</div>
+    <div class="cb">「社会は誰かが作るもの」から<br>「ちょっとだけ自分も関わっているもの」と思える世界へ</div>
+  </div>
+
+</div>
+</body>
+</html>
